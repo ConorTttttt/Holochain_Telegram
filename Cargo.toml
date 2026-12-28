@@ -1,0 +1,22 @@
+[workspace]
+resolver = "2"
+members = [
+  "dnas/notes/zomes/integrity",
+  "dnas/notes/zomes/coordinator",
+  "dnas/private-notes/zomes/integrity",
+  "dnas/private-notes/zomes/coordinator",
+  "battleship/dna/integrity",
+  "battleship/dna/coordinator",
+]
+
+[workspace.dependencies]
+hdi = "=0.8.3"
+hdk = "=0.7.3"
+holochain_serialized_bytes = "=0.0.57"
+serde = "1"
+serde_bytes = "0.11"
+sha2 = { version = "0.10", default-features = false }
+battleship_integrity = { path = "battleship/dna/integrity" }
+
+[profile.release]
+opt-level = "z"

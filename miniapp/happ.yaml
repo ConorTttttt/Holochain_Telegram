@@ -1,0 +1,15 @@
+manifest_version: '0'
+name: private-notes
+description: Notes only their sender and recipient can read
+roles:
+  - name: private_notes
+    provisioning:
+      strategy: create
+      deferred: false
+    dna:
+      path: ../dnas/private-notes/private-notes.dna
+      modifiers:
+        network_seed: null
+        properties: null
+      installed_hash: null
+      clone_limit: 0

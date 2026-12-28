@@ -1,0 +1,35 @@
+{
+  "name": "holochain-telegram-bot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build:happ": "cargo build --release --target wasm32-unknown-unknown && hc dna pack dnas/notes && hc dna pack dnas/private-notes && hc dna pack battleship/dna && hc app pack .",
+    "sandbox:new": "hc sandbox generate telegram-notes.happ --app-id telegram-notes --root . --directories sandbox --network-seed",
+    "sandbox:run": "hc sandbox --force-admin-ports 4444 run 0",
+    "bridge": "tsx bridge/main.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx test/e2e.ts",
+    "miniapp": "tsx miniapp/server/main.ts",
+    "miniapp:button": "tsx miniapp/server/button.ts",
+    "miniapp:gateway": "bash miniapp/gateway-build.sh",
+    "test:miniapp": "tsx miniapp/test/e2e.ts",
+    "battleship": "tsx battleship/server/main.ts",
+    "battleship:button": "tsx battleship/server/button.ts",
+    "test:battleship": "tsx --test battleship/test/*.test.ts && tsx battleship/test/e2e.ts"
+  },
+  "dependencies": {
+    "@holochain/client": "0.21.3",
+    "dotenv": "18.0.10",
+    "grammy": "1.48.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "playwright-core": "^1.63.0",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2"
+  }
+}

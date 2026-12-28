@@ -1,0 +1,15 @@
+/* Additions for the Telegram version, on top of the desktop game's own styles. */
+[hidden] { display: none !important; }
+#setup-board { touch-action: none; cursor: grab; }
+#target-board { touch-action: manipulation; }
+.fire { width: 100%; min-height: 48px; margin-top: 0.75rem; font-size: 1.05rem; }
+@media (max-width: 640px) {
+  button.tiny { min-height: 40px; padding-inline: 0.85rem; }
+  .icon-btn { min-width: 40px; }
+  .board-frame { display: block; }
+  .board-frame canvas { width: 100% !important; }
+  .setup-actions button { min-height: 48px; flex: 1; }
+  .play-meta-bar { flex-wrap: wrap; }
+  /* At the bottom they'd cover the buttons */
+  .toaster { top: 4.75rem; bottom: auto; }
+}
