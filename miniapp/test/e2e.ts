@@ -18,6 +18,7 @@ import {
   outgoing,
   port,
   press,
+  recoveryPhrase,
   sees,
   sent,
   signedInitData,
@@ -151,8 +152,7 @@ await main(async () => {
     await sees(bob, "SECRET-two");
     await press(bob, "Back");
     await press(bob, "Show recovery phrase");
-    await press(bob, "Show the words");
-    phrase = (await bob.locator(".phrase li").allInnerTexts()).join(" ");
+    phrase = await recoveryPhrase(bob);
     assert.equal(phrase.split(" ").length, 24);
     await press(bob, "I've written them down");
   });

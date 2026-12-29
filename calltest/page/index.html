@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Call test</title>
+    <link rel="icon" href="data:," />
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: var(--tg-theme-bg-color, light-dark(#fff, #17212b));
+        --text: var(--tg-theme-text-color, light-dark(#111, #f5f5f5));
+        --muted: var(--tg-theme-hint-color, light-dark(#666, #9aa7b3));
+        --button: var(--tg-theme-button-color, #2a7fc4);
+        --button-text: var(--tg-theme-button-text-color, #fff);
+        --line: color-mix(in srgb, var(--text) 15%, transparent);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0 auto;
+        max-width: 560px;
+        padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+        background: var(--bg);
+        color: var(--text);
+        font:
+          16px/1.45 system-ui,
+          sans-serif;
+      }
+      h1 {
+        font-size: 22px;
+        margin: 0 0 4px;
+      }
+      h2 {
+        font-size: 17px;
+        margin: 28px 0 4px;
+      }
+      p {
+        margin: 4px 0 12px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      button {
+        width: 100%;
+        min-height: 48px;
+        margin: 4px 0;
+        border: 0;
+        border-radius: 10px;
+        background: var(--button);
+        color: var(--button-text);
+        font: inherit;
+        font-weight: 600;
+      }
+      button.quiet {
+        background: transparent;
+        color: var(--button);
+        border: 1px solid var(--line);
+      }
+      button:disabled {
+        opacity: 0.5;
+      }
+      .videos {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin: 8px 0;
+      }
+      figure {
+        margin: 0;
+      }
+      video {
+        width: 100%;
+        aspect-ratio: 3 / 4;
+        object-fit: cover;
+        background: #000;
+        border-radius: 10px;
+        display: block;
+      }
+      figcaption {
+        font-size: 14px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .meter {
+        height: 8px;
+        border-radius: 4px;
+        background: var(--line);
+        overflow: hidden;
+      }
+      .meter div {
+        height: 100%;
+        width: 0;
+        background: #2e9e5b;
+      }
+      ul {
+        list-style: none;
+        margin: 8px 0;
+        padding: 0;
+      }
+      li {
+        padding: 8px 0;
+        border-top: 1px solid var(--line);
+      }
+      li strong {
+        display: block;
+      }
+      li span {
+        font-size: 14px;
+        color: var(--muted);
+        overflow-wrap: anywhere;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Call test</h1>
+    <p class="muted">Nothing is recorded.</p>
+
+    <h2>1. This device</h2>
+    <p>
+      Allow the camera and microphone when asked, then say something. A device without them can still join the call.
+    </p>
+    <button id="check">Start the checks</button>
+    <div class="videos" id="videos" hidden>
+      <figure>
+        <video id="mine" autoplay playsinline muted></video>
+        <figcaption>You</figcaption>
+      </figure>
+      <figure id="other" hidden>
+        <video id="theirs" autoplay playsinline></video>
+        <figcaption>Other device</figcaption>
+      </figure>
+    </div>
+    <div id="sound" hidden>
+      <p class="muted">Microphone level</p>
+      <div class="meter"><div id="level"></div></div>
+    </div>
+    <button class="quiet" id="flip" hidden>Switch camera</button>
+    <ul id="device"></ul>
+
+    <h2>2. A real call</h2>
+    <p>
+      Open this page on a second device too, and press the button on both. Use headphones, or keep them apart, to avoid
+      a howl.
+    </p>
+    <button id="call" disabled>Join the test call</button>
+    <button id="hear" hidden>Tap to hear the other side</button>
+    <p id="call-status" class="muted" role="status">Finish the checks first.</p>
+    <ul id="calls"></ul>
+
+    <h2>3. Leaving Telegram</h2>
+    <p>During a call, switch to another app for about 15 seconds, then come back.</p>
+    <ul id="away"></ul>
+
+    <h2>Results</h2>
+    <p id="sent" class="muted" role="status">They're sent to your computer as you go.</p>
+    <script src="test.js"></script>
+  </body>
+</html>

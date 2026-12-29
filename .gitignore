@@ -11,3 +11,5 @@ miniapp/.state/
 miniapp/.gateway-source/
 miniapp/bin/
 battleship/.state/
+imposter/.state/
+calltest/results.txt

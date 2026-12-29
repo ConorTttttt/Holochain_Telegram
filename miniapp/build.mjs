@@ -22,6 +22,8 @@ const alias = [
   { find: "@holo-host/lair", replacement: join(hwc, "packages/lair/src") },
   { find: /^libsodium-wrappers$/, replacement: join(modules, "libsodium-wrappers/dist/modules/libsodium-wrappers.js") },
   { find: /^@holochain\/client$/, replacement: join(hwc, "packages/core/node_modules/@holochain/client/lib/index.js") },
+  { find: /^pako$/, replacement: join(modules, "pako/dist/pako.esm.mjs") },
+  { find: /^@noble\/hashes\/sha2\.js$/, replacement: join(modules, "@noble/hashes/sha2.js") },
   { find: /^@msgpack\/msgpack$/, replacement: join(modules, "@msgpack/msgpack/dist.esm/index.mjs") },
 ];
 
@@ -43,6 +45,25 @@ const patches = [
             ? { App: { entry_index: type.App.entry_index, zome_index: type.App.zome_index, visibility: type.App.visibility } }
             : type)(content.entry_type) as SerializableEntryType,`,
     count: 2,
+  },
+  {
+    // HWC would send the contents of private entries to the network, not only the fact that they exist
+    file: "core/src/dht/produce-ops.ts",
+    find: "  const entry = extractEntryFromRecord(record);\n  const signedAction: SignedAction = { data: action, signature };\n  const opEntry = opEntryFromRecordEntry(record.entry);",
+    replace: `  const isPrivate = /"visibility":"Private"|"Cap(Grant|Claim)"/.test(
+    JSON.stringify(action, (_, value) => (typeof value === "bigint" ? String(value) : value)),
+  );
+  const entry = isPrivate ? undefined : extractEntryFromRecord(record);
+  const signedAction: SignedAction = { data: action, signature };
+  const opEntry = isPrivate ? opEntryHidden() : opEntryFromRecordEntry(record.entry);`,
+    count: 1,
+  },
+  {
+    // An app's own network seed was used for the network's address, but the app itself was shown the default one
+    file: "extension/src/lib/happ-context-manager.ts",
+    find: "          manifest: runtimeManifest,",
+    replace: "          manifest: { ...runtimeManifest, network_seed: effectiveNetworkSeed },",
+    count: 1,
   },
 ];
 const applied = new Set();

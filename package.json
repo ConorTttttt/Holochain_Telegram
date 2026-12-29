@@ -7,7 +7,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "build:happ": "cargo build --release --target wasm32-unknown-unknown && hc dna pack dnas/notes && hc dna pack dnas/private-notes && hc dna pack battleship/dna && hc app pack .",
+    "build:happ": "cargo build --release --target wasm32-unknown-unknown && hc dna pack dnas/notes && hc dna pack dnas/private-notes && hc dna pack battleship/dna && cargo build --profile imposter --target wasm32-unknown-unknown -p game -p game_integrity && hc dna pack imposter/dna && hc app pack .",
     "sandbox:new": "hc sandbox generate telegram-notes.happ --app-id telegram-notes --root . --directories sandbox --network-seed",
     "sandbox:run": "hc sandbox --force-admin-ports 4444 run 0",
     "bridge": "tsx bridge/main.ts",
@@ -19,15 +19,22 @@
     "test:miniapp": "tsx miniapp/test/e2e.ts",
     "battleship": "tsx battleship/server/main.ts",
     "battleship:button": "tsx battleship/server/button.ts",
-    "test:battleship": "tsx --test battleship/test/*.test.ts && tsx battleship/test/e2e.ts"
+    "test:battleship": "tsx --test battleship/test/*.test.ts && tsx battleship/test/e2e.ts",
+    "imposter": "tsx imposter/server/main.ts",
+    "imposter:button": "tsx imposter/server/button.ts",
+    "calltest": "tsx calltest/main.ts",
+    "test:calltest": "tsx calltest/test/e2e.ts",
+    "test:imposter": "tsx --test imposter/page/*.test.ts imposter/page/game/*.test.ts && tsx imposter/test/e2e.ts"
   },
   "dependencies": {
     "@holochain/client": "0.21.3",
     "dotenv": "18.0.10",
-    "grammy": "1.48.1"
+    "grammy": "1.48.1",
+    "ws": "8.23.4"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
+    "@types/ws": "^8.18.1",
     "playwright-core": "^1.63.0",
     "tsx": "4.23.16",
     "typescript": "7.1.2"

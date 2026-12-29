@@ -10,6 +10,8 @@ type WebApp = {
   isVersionAtLeast(version: string): boolean;
   ready(): void;
   expand(): void;
+  /** Newer versions only. Stops a downward drag from closing the app. */
+  disableVerticalSwipes?(): void;
 };
 
 const app = (globalThis as { Telegram?: { WebApp?: WebApp } }).Telegram?.WebApp;

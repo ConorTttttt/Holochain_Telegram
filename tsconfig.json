@@ -18,6 +18,8 @@
     "miniapp/server",
     "miniapp/test",
     "battleship/server",
-    "battleship/test/e2e.ts"
+    "battleship/test/e2e.ts",
+    "imposter/server",
+    "calltest"
   ]
 }

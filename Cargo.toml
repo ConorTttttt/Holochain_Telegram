@@ -7,16 +7,28 @@ members = [
   "dnas/private-notes/zomes/coordinator",
   "battleship/dna/integrity",
   "battleship/dna/coordinator",
+  "imposter/dna/core",
+  "imposter/dna/integrity",
+  "imposter/dna/coordinator",
 ]
 
 [workspace.dependencies]
 hdi = "=0.8.3"
 hdk = "=0.7.3"
 holochain_serialized_bytes = "=0.0.57"
-serde = "1"
+serde = { version = "1", features = ["derive"] }
 serde_bytes = "0.11"
 sha2 = { version = "0.10", default-features = false }
+imposter-core = { path = "imposter/dna/core" }
+game_integrity = { path = "imposter/dna/integrity" }
 battleship_integrity = { path = "battleship/dna/integrity" }
 
 [profile.release]
 opt-level = "z"
+
+# Imposter's zomes are larger, so names and unused code are left out
+[profile.imposter]
+inherits = "release"
+strip = true
+lto = true
+codegen-units = 1

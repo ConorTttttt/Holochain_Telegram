@@ -1,6 +1,6 @@
 # Holochain Telegram bot
 
-Three things live here: a **bot** for shared notes (below), and two Mini Apps, [private notes](#private-notes-mini-app) and [Battleship](#battleship-mini-app). They use separate networks and can run together.
+Four things live here: a **bot** for shared notes (below), and three Mini Apps: [private notes](#private-notes-mini-app), [Battleship](#battleship-mini-app) and [Imposter](#imposter-mini-app). They use separate networks and can run together.
 
 Shared notes stored on Holochain, which you can read and write from Telegram.
 
@@ -116,7 +116,7 @@ Everything is in `miniapp/.state`: the network's secret, the conductors, and `me
 ### Where the code comes from
 
 - `miniapp/page`, `miniapp/server` and `dnas/private-notes` are this project's.
-- `miniapp/dist` also contains [Holo Web Conductor, AD4M fork](https://github.com/coasys/holo-web-conductor) at `d120a111` (CAL-1.0), with the two small changes listed in `miniapp/build.mjs`. Rebuild it with `node miniapp/build.mjs <checkout>`, or `node miniapp/build.mjs <checkout> battleship` for the game.
+- `miniapp/dist` also contains [Holo Web Conductor, AD4M fork](https://github.com/coasys/holo-web-conductor) at `d120a111` (CAL-1.0), with the small changes listed in `miniapp/build.mjs`. Rebuild it with `node miniapp/build.mjs <checkout>`, adding `battleship` or `imposter` at the end for the games.
 - The gateway is [h2hc-linker](https://github.com/Holo-Host/h2hc-linker) at `cab242d` (CAL-1.0), unmodified.
 
 ## Battleship (Mini App)
@@ -163,3 +163,67 @@ The owner approves new players inside the game, under Settings, People.
 - Everything is in `battleship/.state`. Back it up while the game is stopped.
 
 `npm run test:battleship` plays a whole game between two players.
+
+## Imposter (Mini App)
+
+Hidden roles, tasks, kills, meetings and votes for 3 to 10 players inside Telegram, all playing at the same time. It's based on [imposter-holochain](https://github.com/ConorTttttt/imposter-holochain), whose rules it keeps.
+
+### Set up
+
+1. Get the gateway, as for private notes above.
+2. **Recommended:** make another bot with [@BotFather](https://t.me/BotFather) and put its token in `IMPOSTER_BOT_TOKEN`. Open the new bot and press Start.
+3. Put the address from step 5 in `IMPOSTER_URL`.
+4. In the dev shell, start it and leave it running:
+
+   ```bash
+   npm install
+   npm run build:happ
+   npm run imposter
+   ```
+
+5. Give it a private HTTPS address:
+
+   ```bash
+   sudo tailscale serve --bg --https=10002 8807
+   ```
+
+6. Add the button, once: `npm run imposter:button`
+
+The owner approves new players under Settings and people. Then one person picks Host Game and shares the room code.
+
+### How it works
+
+- Each game is a Holochain network of its own, and the group shares one more that lists the rooms. Both conductors on this computer join each game when it's opened. Only the last eight stay switched on.
+- Roles, kills and requests to the host go straight between players' pages, encrypted with their identity keys. Movement and chat are encrypted with a key made for each visit. The server passes them on and can't read them; it does see who is talking to whom, and when. See `imposter/page/live.ts`.
+- A player's page runs only a short list of functions for others (`imposter/page/remote.ts`), and the game's own code then checks who's asking.
+
+### What changed from the desktop game
+
+- Holochain 0.7.3, and a different network, so it can't play against desktop copies.
+- Live messages go through this server instead of PeerKit or Holochain's own signals.
+- The map is upright on a phone, with a joystick.
+- Play again always goes through the host, in the same room.
+- A vote survives closing the app before it's revealed.
+- A player only accepts a role sealed for their own seat. The desktop version checks that the role is genuine, but not whose it is.
+- No voice chat, equipped heads or room codes starting `LEGACY:`.
+
+### Good to know
+
+- **The host's phone has to stay open** with the game showing. It deals the roles, counts the votes and hands out tasks.
+- **A host who altered the app could see every role.** Nobody can change roles once they're dealt, not even the host.
+- **Movement is trusted.** An altered app could walk through walls or report a false position.
+- Everything is in `imposter/.state`. Deleting it starts over with a new group.
+
+`npm run test:imposter` plays whole games between four people.
+
+## Call test
+
+A page that checks whether Telegram's in-app browser can make voice and video calls, and has what a MoQ client needs. It doesn't use Holochain. In a test call, it also shows how two devices connected.
+
+1. Put its address in `CALLTEST_URL`, for example `https://<your computer>.<your tailnet>.ts.net:10003`.
+2. Run `sudo tailscale serve --bg --https=10003 8817`.
+3. Run `npm run calltest` and leave it running. The bot sends you a button that opens the page.
+
+Results appear in the terminal and are added to `calltest/results.txt`. They say what kind of connection was used, but no IP addresses. The page asks the public STUN servers of Cloudflare and Mozilla how it looks from outside, so those two see your IP address. Nothing is recorded, and in a call, video and sound go only between the two devices.
+
+`npm run test:calltest` runs it all in two browsers with pretend cameras.

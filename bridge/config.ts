@@ -34,6 +34,9 @@ export const config = {
   battleshipUrl: process.env.BATTLESHIP_URL || undefined,
   /** Battleship can have a bot of its own. Otherwise it shares the main one. */
   battleshipToken: process.env.BATTLESHIP_BOT_TOKEN || token,
+  imposterUrl: process.env.IMPOSTER_URL || undefined,
+  imposterToken: process.env.IMPOSTER_BOT_TOKEN || token,
+  calltestUrl: process.env.CALLTEST_URL || undefined,
   /** Only for a self-hosted Bot API server, or for tests. */
   telegramApiRoot: process.env.TELEGRAM_API_ROOT || undefined,
 };

@@ -4,6 +4,8 @@
  */
 import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import type { IncomingMessage } from "node:http";
+import type { Socket } from "node:net";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { AdminWebsocket } from "@holochain/client";
@@ -37,8 +39,39 @@ export type MiniApp = {
   joining: string;
   /** Lets the page's own HTML use style attributes. */
   inlineStyles?: boolean;
-  createAlerts(context: { api: Api; members: Members; adminPort: number; state: string; url: string }): Alerts;
+  /** For an app that opens new networks while people wait. Has the conductors find each other sooner. */
+  quickNetworks?: boolean;
+  /** Handles WebSocket connections to /live. */
+  createLive?(context: {
+    members: Members;
+    network: string;
+    adminPorts: number[];
+  }): (req: IncomingMessage, socket: Socket, head: Buffer) => void;
+  /** Leave out for an app that sends no alerts. */
+  createAlerts?(context: { api: Api; members: Members; adminPort: number; state: string; url: string }): Alerts;
 };
+
+/** Holochain's own timings suit strangers across the internet. These two conductors only have each other. */
+function hurry(sandbox: string): void {
+  const file = join(sandbox, "conductor-config.yaml");
+  const config = readFileSync(file, "utf8");
+  if (config.includes("coreBootstrap:")) return;
+  if (!config.includes("\n  advanced:\n")) throw new Error(`${file} isn't laid out as expected`);
+  const timings = [
+    "  advanced:",
+    "    coreBootstrap:",
+    "      backoffMinMs: 500",
+    "      backoffMaxMs: 2000",
+    "    k2Gossip:",
+    "      initialInitiateIntervalMs: 500",
+    "      initiateIntervalMs: 10000",
+    "      initiateJitterMs: 1000",
+    "      minInitiateIntervalMs: 5000",
+    // The first try often gets no answer, because the other one hasn't heard of it yet
+    "      roundTimeoutMs: 1500",
+  ].join("\n");
+  writeFileSync(file, config.replace("\n  advanced:\n", `\n${timings}\n`));
+}
 
 export async function runMiniApp(app: MiniApp): Promise<void> {
   const { folder, state, port, dna } = app;
@@ -138,6 +171,7 @@ export async function runMiniApp(app: MiniApp): Promise<void> {
         stdin: passphrase,
       });
     }
+    if (app.quickNetworks) for (const name of ["sandbox", "sandbox-2"]) hurry(join(state, name));
     services.keepRunning({
       name: "conductors",
       command: "hc",
@@ -169,10 +203,10 @@ export async function runMiniApp(app: MiniApp): Promise<void> {
     const api = new Api(app.botToken, { apiRoot: config.telegramApiRoot });
     const openButton = app.url && new InlineKeyboard().webApp("Open", app.url);
     let alerts: Alerts | undefined;
-    if (app.url) {
+    if (app.url && app.createAlerts) {
       alerts = app.createAlerts({ api, members, adminPort: ports.admin, state, url: app.url });
       setInterval(() => void alerts?.check(), ALERT_CHECK_MS);
-    } else {
+    } else if (!app.url) {
       console.warn("There's no public address in .env, so nobody gets alerts on Telegram.");
     }
 
@@ -185,6 +219,7 @@ export async function runMiniApp(app: MiniApp): Promise<void> {
       ownerId,
       gatewayPort: ports.gateway,
       members,
+      live: app.createLive?.({ members, network, adminPorts: [ports.admin, ports.secondAdmin] }),
       onActive: (agent) => alerts?.active(agent),
       onRequest: (person) => {
         const who = person.telegram

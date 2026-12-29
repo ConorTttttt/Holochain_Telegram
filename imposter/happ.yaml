@@ -1,0 +1,15 @@
+manifest_version: '0'
+name: imposter
+description: Imposter, with one network per game
+roles:
+  - name: game
+    provisioning:
+      strategy: create
+      deferred: false
+    dna:
+      path: dna/game.dna
+      modifiers:
+        network_seed: null
+        properties: null
+      installed_hash: null
+      clone_limit: 1000

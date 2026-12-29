@@ -16,6 +16,8 @@ type Options = {
   members: Members;
   /** Allows style attributes in the page. Scripts stay restricted either way. */
   inlineStyles: boolean;
+  /** Takes over WebSocket connections to /live, for apps that have such a thing. */
+  live: ((req: IncomingMessage, socket: Socket, head: Buffer) => void) | undefined;
   onActive(agent: string): void;
   onRequest(person: Person): void;
 };
@@ -156,7 +158,9 @@ export function createWebServer(options: Options): Server {
   });
 
   server.on("upgrade", (req: IncomingMessage, socket: Socket, head: Buffer) => {
-    if (!isGatewayPath(normalize(new URL(req.url ?? "/", "http://localhost").pathname))) return socket.destroy();
+    const path = normalize(new URL(req.url ?? "/", "http://localhost").pathname);
+    if (path === "/live" && options.live) return options.live(req, socket, head);
+    if (!isGatewayPath(path)) return socket.destroy();
     const upstream = connect(options.gatewayPort, "127.0.0.1", () => {
       const headers = req.rawHeaders.reduce((out, part, i) => out + part + (i % 2 ? "\r\n" : ": "), "");
       upstream.write(`${req.method} ${req.url} HTTP/1.1\r\n${headers}\r\n`);

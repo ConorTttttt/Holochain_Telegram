@@ -7,7 +7,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { chromium, type BrowserContext, type BrowserContextOptions, type Page } from "playwright-core";
+import { chromium, type BrowserContext, type Page } from "playwright-core";
 
 export const TOKEN = "1:test";
 export const port = 8900;
@@ -54,7 +54,9 @@ const telegramScript = (initData: string) => `
 export const outgoing: string[] = [];
 export const contexts = new Set<BrowserContext>();
 
-export async function openAs(profile: string, user?: object, options: BrowserContextOptions = {}): Promise<Page> {
+type LaunchOptions = NonNullable<Parameters<typeof chromium.launchPersistentContext>[1]>;
+
+export async function openAs(profile: string, user?: object, options: LaunchOptions = {}): Promise<Page> {
   const context = await chromium.launchPersistentContext(join(dir, profile), {
     channel: "chrome",
     headless: true,
@@ -91,6 +93,12 @@ export const sees = (page: Page, text: string | RegExp, timeout = 90_000) =>
 export async function join_(page: Page, name: string): Promise<void> {
   await page.getByLabel("Your name").fill(name);
   await press(page, "Join");
+}
+/** The 24 words, once the page has shown them. */
+export async function recoveryPhrase(page: Page): Promise<string> {
+  await press(page, "Show the words");
+  await page.locator(".phrase li").nth(23).waitFor();
+  return (await page.locator(".phrase li").allInnerTexts()).join(" ");
 }
 export async function until<T>(what: string, check: () => T | Promise<T>, ms = 60_000): Promise<NonNullable<T>> {
   for (const end = Date.now() + ms; Date.now() < end; await sleep(200)) {

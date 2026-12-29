@@ -15,6 +15,7 @@ import {
   outgoing,
   port,
   press,
+  recoveryPhrase,
   sees,
   sent,
   snap,
@@ -96,6 +97,7 @@ await main(async () => {
 
   await step("ships can be moved, turned, and never overlap", async () => {
     const canvas = bob.locator("#setup-board");
+    await until("the board to be drawn", () => canvas.getAttribute("data-cell"));
     const before = await canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
     for (let i = 0; i < 12; i++) {
       const from = await at(bob, "setup-board", { row: i % 10, col: (i * 3) % 10 });
@@ -179,8 +181,7 @@ await main(async () => {
   await step("a player can change phones mid-game", async () => {
     await press(bob, "Settings");
     await press(bob, "Show recovery phrase");
-    await press(bob, "Show the words");
-    const phrase = (await bob.locator(".phrase li").allInnerTexts()).join(" ");
+    const phrase = await recoveryPhrase(bob);
     await bob.context().close();
     bob = await openAs("bob-new-phone", BOB);
     await press(bob, "I have a recovery phrase");

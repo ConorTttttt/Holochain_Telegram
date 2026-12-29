@@ -37,6 +37,8 @@ type Saved = {
   /** Set from the moment a recovery phrase is entered until the history is back. Nothing may be written meanwhile. */
   recovering?: boolean;
   phraseSaved?: boolean;
+  /** This identity was moved here from another device. */
+  restored?: boolean;
   checked?: string[];
   readUntil?: Record<string, number>;
 };
@@ -166,7 +168,7 @@ async function enter(): Promise<void> {
   if (saved.recovering) {
     loading("Rebuilding your history. This can take a minute…");
     await conductor.recoverHistory();
-    save({ recovering: false, profileSet: true, phraseSaved: true });
+    save({ recovering: false, restored: true, profileSet: true, phraseSaved: true });
   }
   if (!saved.profileSet) {
     await app.firstVisit?.(saved.name!);
